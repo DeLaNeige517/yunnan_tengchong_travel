@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>AI生成版腾冲芒市手绘美食地图</title>
+  <style>
+    :root {
+      --ink: #263026;
+      --muted: #635c4e;
+      --paper: rgba(255, 250, 238, .92);
+      --cream: #fff7e7;
+      --green: #557c45;
+      --jade: #247d77;
+      --orange: #d27c2c;
+      --red: #c94f3d;
+      --blue: #4e7795;
+      --shadow: rgba(46, 36, 20, .25);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #e7d3a6;
+      color: var(--ink);
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Arial, sans-serif;
+    }
+
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      padding: 14px;
+      background: rgba(255, 250, 238, .92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(38, 48, 38, .18);
+    }
+
+    .toolbar a {
+      text-decoration: none;
+      color: var(--ink);
+      padding: 8px 14px;
+      border: 1px solid rgba(38, 48, 38, .2);
+      border-radius: 999px;
+      background: #fffaf0;
+      font-size: 14px;
+    }
+
+    .gallery {
+      width: 1440px;
+      margin: 28px auto;
+      display: grid;
+      gap: 42px;
+    }
+
+    body.single .toolbar { display: none; }
+    body.single { background: #fff; }
+    body.single .gallery { margin: 0; gap: 0; }
+    body.single .map { display: none; }
+    body.single[data-map="stay"] #stay,
+    body.single[data-map="heshun"] #heshun,
+    body.single[data-map="scenic"] #scenic,
+    body.single[data-map="mangshi"] #mangshi { display: block; }
+
+    .map {
+      position: relative;
+      width: 1440px;
+      height: 2160px;
+      overflow: hidden;
+      border: 18px solid #fff9eb;
+      border-radius: 34px;
+      box-shadow: 0 26px 80px var(--shadow);
+      background-size: cover;
+      background-position: center;
+      isolation: isolate;
+    }
+
+    .map::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        linear-gradient(180deg, rgba(255,250,235,.70), rgba(255,250,235,.08) 22%, rgba(255,250,235,.04) 80%, rgba(255,250,235,.48)),
+        radial-gradient(circle at 12% 10%, rgba(255,250,235,.7), transparent 25%),
+        radial-gradient(circle at 82% 92%, rgba(255,250,235,.55), transparent 22%);
+      mix-blend-mode: normal;
+    }
+
+    #stay { background-image: url("assets/ai-food-maps/base-01-stay.png"); }
+    #heshun { background-image: url("assets/ai-food-maps/base-02-heshun.png"); }
+    #scenic { background-image: url("assets/ai-food-maps/base-03-scenic.png"); }
+    #mangshi { background-image: url("assets/ai-food-maps/base-04-mangshi.png"); }
+
+    .title, .card, .note, .stamp, .route, .source {
+      position: absolute;
+      z-index: 3;
+    }
+
+    .title {
+      left: 64px;
+      top: 54px;
+      max-width: 900px;
+      padding: 28px 34px 30px;
+      border-radius: 30px;
+      background: rgba(255, 250, 238, .78);
+      border: 2px solid rgba(38, 48, 38, .14);
+      box-shadow: 0 18px 45px rgba(46, 36, 20, .12);
+    }
+
+    .kicker {
+      display: inline-flex;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255, 250, 238, .86);
+      border: 1px solid rgba(38, 48, 38, .22);
+      color: var(--muted);
+      font-size: 23px;
+      font-weight: 800;
+    }
+
+    h1 {
+      margin: 14px 0 8px;
+      font-family: "Kaiti SC", "STKaiti", "Songti SC", serif;
+      font-size: 62px;
+      line-height: 1.08;
+      letter-spacing: 0;
+    }
+
+    .title p {
+      margin: 0;
+      font-size: 23px;
+      line-height: 1.45;
+      color: #474339;
+      font-weight: 700;
+    }
+
+    .stamp {
+      right: 78px;
+      top: 72px;
+      width: 245px;
+      padding: 18px 18px;
+      border: 3px solid rgba(201, 79, 61, .78);
+      border-radius: 22px;
+      background: rgba(255, 250, 238, .84);
+      color: var(--red);
+      text-align: center;
+      font-size: 25px;
+      line-height: 1.35;
+      font-weight: 900;
+      transform: rotate(2.5deg);
+      box-shadow: 7px 8px 0 rgba(201, 79, 61, .13);
+    }
+
+    .card {
+      width: 370px;
+      padding: 17px 18px 16px;
+      border-radius: 24px 18px 28px 20px;
+      background: var(--paper);
+      border: 2px solid rgba(38, 48, 38, .22);
+      box-shadow: 8px 10px 0 rgba(46, 36, 20, .16);
+    }
+
+    .card::after {
+      content: "";
+      position: absolute;
+      left: 34px;
+      bottom: -22px;
+      border-left: 12px solid transparent;
+      border-right: 12px solid transparent;
+      border-top: 24px solid currentColor;
+      opacity: .72;
+    }
+
+    .card h2 {
+      margin: 0 0 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: currentColor;
+      font-size: 28px;
+      line-height: 1.15;
+      letter-spacing: 0;
+    }
+
+    .badge {
+      display: inline-grid;
+      place-items: center;
+      min-width: 56px;
+      height: 38px;
+      padding: 0 9px;
+      border-radius: 999px;
+      color: #fffaf0;
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    .green .badge { background: var(--green); }
+    .jade .badge { background: var(--jade); }
+    .orange .badge { background: var(--orange); }
+    .red .badge { background: var(--red); }
+    .blue .badge { background: var(--blue); }
+
+    .card p {
+      margin: 0 0 8px;
+      color: #3f3b32;
+      font-size: 20px;
+      line-height: 1.35;
+      font-weight: 700;
+    }
+
+    .src {
+      display: inline-block;
+      padding: 7px 10px;
+      border-radius: 12px;
+      background: rgba(231, 213, 167, .78);
+      color: #665b47;
+      font-size: 16px;
+      line-height: 1.25;
+      font-weight: 900;
+    }
+
+    .green { color: var(--green); }
+    .jade { color: var(--jade); }
+    .orange { color: var(--orange); }
+    .red { color: var(--red); }
+    .blue { color: var(--blue); }
+
+    .route {
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: rgba(255, 250, 238, .9);
+      border: 2px solid rgba(38, 48, 38, .18);
+      box-shadow: 5px 6px 0 rgba(46, 36, 20, .1);
+      color: #333c31;
+      font-size: 22px;
+      line-height: 1.25;
+      font-weight: 900;
+    }
+
+    .note, .source {
+      padding: 18px 22px;
+      border-radius: 22px;
+      background: rgba(255, 250, 238, .9);
+      border: 2px dashed rgba(38, 48, 38, .26);
+      color: #454035;
+      font-size: 18px;
+      line-height: 1.5;
+      font-weight: 700;
+      box-shadow: 0 12px 30px rgba(46, 36, 20, .11);
+    }
+
+    .note h3, .source h3 {
+      margin: 0 0 8px;
+      font-family: "Kaiti SC", "STKaiti", "Songti SC", serif;
+      font-size: 31px;
+      color: var(--ink);
+    }
+
+    .warning {
+      border: 3px solid rgba(201, 79, 61, .78);
+      color: var(--red);
+      background: rgba(255, 250, 238, .92);
+      transform: rotate(-2deg);
+    }
+
+    .footerline {
+      position: absolute;
+      left: 64px;
+      right: 64px;
+      bottom: 48px;
+      z-index: 3;
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 20px;
+    }
+
+    .footerline .note,
+    .footerline .source {
+      position: static;
+    }
+
+    @media print {
+      .toolbar { display: none; }
+      .gallery { margin: 0; gap: 0; }
+      .map { box-shadow: none; border-radius: 0; page-break-after: always; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="toolbar">
+    <a href="?map=stay">AI住宿附近图</a>
+    <a href="?map=heshun">AI和顺古镇图</a>
+    <a href="?map=scenic">AI景区路线图</a>
+    <a href="?map=mangshi">AI芒市收尾图</a>
+  </nav>
+
+  <main class="gallery">
+    <section class="map" id="stay">
+      <header class="title">
+        <span class="kicker">AI手绘 · 住宿附近</span>
+        <h1>世纪金源 B 座<br>步行与短车程美食图</h1>
+        <p>第一晚到得晚，优先近、热、稳；特色餐放到不赶时间时吃。</p>
+      </header>
+      <div class="stamp">D1-D5<br>回酒店后可用</div>
+
+      <div class="route" style="left:545px;top:1060px;">住宿原点：世纪金源 B 座</div>
+      <div class="route" style="left:600px;top:1288px;">世纪城内/周边：步行或短车程优先</div>
+
+      <article class="card red" style="left:96px;top:676px;">
+        <h2><span class="badge">C</span>滇西野生菌</h2>
+        <p>位置近，但先不安排；出发当天再查营业。</p>
+        <span class="src">DP 4.1/2002条/¥105｜页面显示暂停营业</span>
+      </article>
+      <article class="card green" style="left:104px;top:1010px;">
+        <h2><span class="badge">A-</span>西董花园餐厅</h2>
+        <p>本地菜正餐：烤鸡、小耳猪、大救驾。</p>
+        <span class="src">DP 3244条｜¥89｜XHS 本地/不踩坑</span>
+      </article>
+      <article class="card green" style="right:98px;top:522px;">
+        <h2><span class="badge">A-</span>腾越荟·花园私厨</h2>
+        <p>环境型一餐：蒜香鱼、菌菇、八宝饭。</p>
+        <span class="src">DP 1690条｜¥298｜XHS 私厨热帖</span>
+      </article>
+      <article class="card jade" style="right:96px;top:1040px;">
+        <h2><span class="badge">A-</span>刘记老火塘野生菌·土鸡</h2>
+        <p>菌汤土鸡、铜锅饭；比临时找店更稳。</p>
+        <span class="src">DP 1080条｜¥75｜XHS 菌锅热度</span>
+      </article>
+      <article class="card orange" style="left:200px;top:1418px;">
+        <h2><span class="badge">B</span>世纪金源中餐/自助</h2>
+        <p>晚到、下雨、累了：热菜热汤优先。</p>
+        <span class="src">自助DP1082条/¥132｜中餐DP117条/¥96</span>
+      </article>
+      <article class="card jade" style="right:190px;top:1495px;">
+        <h2><span class="badge">B+</span>菌腾冲火锅</h2>
+        <p>菌菇火锅备选；不赶时间再吃。</p>
+        <span class="src">DP 244条｜¥103｜出发前查排队</span>
+      </article>
+
+      <div class="footerline">
+        <div class="note"><h3>吃法提示</h3>首选西董或刘记；想要精致环境选腾越荟。菌锅必须煮透，第一晚深夜不安排重餐。</div>
+        <div class="source"><h3>来源</h3>DP=大众点评评价数/人均/推荐菜；XHS=小红书搜索页热词与避坑信号。</div>
+      </div>
+    </section>
+
+    <section class="map" id="heshun">
+      <header class="title">
+        <span class="kicker">AI手绘 · D2 和顺古镇</span>
+        <h1>古镇慢走<br>家常菜与铜瓢牛肉环线</h1>
+        <p>从酒店约 7 km / 20 分钟到古镇，进镇后按排队情况切换同级备选。</p>
+      </header>
+      <div class="stamp">7月15日<br>古镇日</div>
+
+      <div class="route" style="left:152px;top:1572px;">世纪金源 B 座：出发约 7 km / 20 min</div>
+      <div class="route" style="left:720px;top:650px;">和顺古镇入口</div>
+
+      <article class="card green" style="left:560px;top:760px;">
+        <h2><span class="badge">A</span>妈妈的味道</h2>
+        <p>家常腾冲菜：大救驾、干豆片、热汤。</p>
+        <span class="src">DP 12335条｜¥84｜XHS 没有踩坑</span>
+      </article>
+      <article class="card green" style="right:82px;top:612px;">
+        <h2><span class="badge">A</span>龙姐私房菜</h2>
+        <p>古宅私房：油鸡枞、糖醋排骨、大救驾。</p>
+        <span class="src">DP 4913条｜¥80｜XHS 最好一顿/本地</span>
+      </article>
+      <article class="card jade" style="right:160px;top:1100px;">
+        <h2><span class="badge">A-</span>牛牛家铜瓢牛肉</h2>
+        <p>铜瓢牛肉、带皮牛肉、牛肚；排队久就换。</p>
+        <span class="src">DP 6030条｜¥83｜XHS 必吃榜热度</span>
+      </article>
+      <article class="card jade" style="left:420px;top:1295px;">
+        <h2><span class="badge">A-</span>和顺家宴私房菜</h2>
+        <p>人均友好：小耳猪、大救驾、土锅子。</p>
+        <span class="src">DP 3525条｜¥66｜XHS 家常/不踩雷</span>
+      </article>
+      <article class="card orange" style="right:78px;top:342px;">
+        <h2><span class="badge">B+</span>花姐私房菜</h2>
+        <p>环境型：八宝饭、养生鸡汤；先看人均。</p>
+        <span class="src">DP 4406条｜¥182｜人均高，先看菜单</span>
+      </article>
+
+      <div class="footerline">
+        <div class="note"><h3>路线建议</h3>古镇内不追单店，按排队情况在 A/A- 档切换。家常菜、私房菜比临时找店更稳。</div>
+        <div class="source"><h3>吃法排序</h3>想稳：家常/私房。想特色：铜瓢牛肉。想环境：古宅私房。</div>
+      </div>
+    </section>
+
+    <section class="map" id="scenic">
+      <header class="title">
+        <span class="kicker">AI手绘 · D3-D5 景区路线</span>
+        <h1>湿地、热海、火山<br>顺路吃与明确避坑</h1>
+        <p>这三天团餐已含，地图只做“团餐不合口味/临时加餐”的备选。</p>
+      </header>
+      <div class="stamp">D3-D5<br>路线备选</div>
+
+      <div class="route" style="left:105px;top:1586px;">世纪金源 B 座：每天回同一酒店</div>
+      <div class="route" style="right:110px;top:542px;">北海湿地：约13 km / 25 min</div>
+      <div class="route" style="right:72px;top:1376px;">热海公园：约14 km / 30 min</div>
+      <div class="route" style="right:74px;top:1640px;">火山公园：约25 km / 45-60 min</div>
+
+      <article class="card jade" style="right:105px;top:680px;">
+        <h2><span class="badge">B+</span>北海聚友阁</h2>
+        <p>铜锅火腿饭、烤鱼、湿地炸虾。</p>
+        <span class="src">DP 492条｜¥53｜XHS 正负混合</span>
+      </article>
+      <article class="card jade" style="left:92px;top:860px;">
+        <h2><span class="badge">B</span>大海口休闲农庄</h2>
+        <p>北海烤鱼、铜锣锅饭、炸河虾；先问价格。</p>
+        <span class="src">DP 361条｜¥65｜先问清价格</span>
+      </article>
+      <article class="card blue" style="right:260px;top:1014px;">
+        <h2><span class="badge">B</span>达密拉·火山咖啡</h2>
+        <p>湿地休息点；饮品不当正餐。</p>
+        <span class="src">DP 343条｜¥35｜XHS 风景咖啡</span>
+      </article>
+      <article class="card red" style="right:104px;top:1198px;">
+        <h2><span class="badge">C/D</span>热海景区小食</h2>
+        <p>只尝饵丝/温泉蛋，不把景区餐饮当正餐。</p>
+        <span class="src">DP 513条/¥51｜XHS 避坑密集</span>
+      </article>
+      <article class="card orange" style="left:120px;top:1195px;">
+        <h2><span class="badge">B</span>菜香园 / 田边人家</h2>
+        <p>顺路农家菜；不为吃饭绕远。</p>
+        <span class="src">DP 175/110条｜¥56｜XHS 周边需求</span>
+      </article>
+      <article class="card jade" style="left:468px;top:1585px;">
+        <h2><span class="badge">B+</span>福禄园生态农庄</h2>
+        <p>火山石烤肉、五香鱼、玫瑰煎蛋。</p>
+        <span class="src">DP 474条｜¥57｜火山附近优先</span>
+      </article>
+
+      <div class="note warning" style="left:118px;top:600px;width:430px;"><h3>避坑</h3>北海/热海无名拉客店不进；没有菜单价格直接跳过。</div>
+      <div class="footerline">
+        <div class="note"><h3>踩坑依据</h3>小红书“热海 美食 避坑”标题集中出现“大滚锅不推荐”“无明码标价”“又难吃又贵”；北海也有正负混合信号。</div>
+        <div class="source"><h3>原则</h3>湿地只选明码标价；热海不排正餐；火山附近顺路农家菜。</div>
+      </div>
+    </section>
+
+    <section class="map" id="mangshi">
+      <header class="title">
+        <span class="kicker">AI手绘 · D6 芒市收尾</span>
+        <h1>傣味正餐<br>加一份缅甸茶餐厅小吃</h1>
+        <p>腾冲到芒市约 100-110 km / 2 小时；先看勐巴娜西珍奇园，再把最后一餐吃稳。</p>
+      </header>
+      <div class="stamp">7月19日<br>芒市返程</div>
+
+      <div class="route" style="left:150px;top:1512px;">腾冲出发：约 2 h 到芒市</div>
+      <div class="route" style="right:98px;top:394px;">勐巴娜西珍奇园</div>
+      <div class="route" style="right:132px;top:1698px;">去机场/返程</div>
+
+      <article class="card green" style="left:450px;top:800px;">
+        <h2><span class="badge">A</span>勐焕傣家</h2>
+        <p>香茅草烤鱼、香茅草排骨、手抓饭。</p>
+        <span class="src">DP 1608条｜¥61｜XHS 二十年傣味老店</span>
+      </article>
+      <article class="card jade" style="right:115px;top:1120px;">
+        <h2><span class="badge">A-</span>阿古吉缅甸茶餐厅</h2>
+        <p>芝士鸡蛋甩粑粑、缅甸油面、泡鲁达。</p>
+        <span class="src">DP 468条｜¥22｜XHS 阿古吉/茶餐厅热词</span>
+      </article>
+      <article class="card jade" style="left:350px;top:1320px;">
+        <h2><span class="badge">B+</span>滇椿云南边境菜</h2>
+        <p>木姜子油爆虾、菠萝炒牛肉、洋芋。</p>
+        <span class="src">DP 413条｜¥60｜勐焕排队备选</span>
+      </article>
+      <article class="card orange" style="right:220px;top:1468px;">
+        <h2><span class="badge">B</span>百思特美食城</h2>
+        <p>泡鲁达、甩粑粑、小卷粉、泡鸡脚。</p>
+        <span class="src">XHS 芒市必吃/11家不踩雷｜DP 本轮无稳定单店</span>
+      </article>
+
+      <div class="note warning" style="right:110px;top:650px;width:410px;"><h3>返程日提醒</h3>别吃太冰太辣；赶飞机不试重口味生冷。</div>
+      <div class="footerline">
+        <div class="note"><h3>芒市排序</h3>坐下来吃完整一餐选勐焕傣家；还想体验小吃再去阿古吉或百思特。</div>
+        <div class="source"><h3>来源</h3>大众点评对勐焕傣家、阿古吉、滇椿都有评价数和人均；小红书芒市整体热度高。</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const map = new URLSearchParams(location.search).get("map");
+    if (["stay", "heshun", "scenic", "mangshi"].includes(map)) {
+      document.body.classList.add("single");
+      document.body.dataset.map = map;
+    }
+  </script>
+</body>
+</html>

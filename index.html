@@ -1,0 +1,286 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="description" content="云南腾冲 6 日疗休养旅行志：从上海出发，在古镇、湿地、茶海、热海、火山与山林之间慢慢抵达滇西。">
+  <title>云南腾冲疗休养旅行志｜滇西六日慢行</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23292620'/%3E%3Cpath d='M18 42c9-17 18-26 30-28-4 11-10 21-18 30-4-4-8-5-12-2Z' fill='%23f7f0e5'/%3E%3Ccircle cx='22' cy='22' r='4' fill='%23bd8646'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/css/style.css?v=20260706-1">
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="site-shell">
+    <header class="topbar">
+      <a class="brand" href="#hero" aria-label="返回首页">
+        <span class="brand-mark">滇</span>
+        <span>滇西慢行</span>
+      </a>
+      <nav id="mainNav" aria-label="主导航">
+        <a href="#hero" class="active">总览</a>
+        <a href="#maps">手绘地图</a>
+        <a href="#story">旅行章节</a>
+        <a href="#food">烟火食单</a>
+        <a href="#bookmarks">行前书签</a>
+        <a href="#notes">旅途提醒</a>
+      </nav>
+      <div class="topbar-actions">
+        <button class="export-pdf" id="exportPdf" type="button">导出 PDF</button>
+        <button class="mobile-menu" id="menuBtn" type="button" aria-controls="mainNav" aria-expanded="false">目录</button>
+      </div>
+    </header>
+
+    <div class="route-rail" aria-hidden="true">
+      <button class="rail-dot active" data-target="chapter-1"></button>
+      <button class="rail-dot" data-target="chapter-2"></button>
+      <button class="rail-dot" data-target="chapter-3"></button>
+      <button class="rail-dot" data-target="chapter-4"></button>
+      <button class="rail-dot" data-target="chapter-5"></button>
+      <button class="rail-dot" data-target="chapter-6"></button>
+    </div>
+
+    <main>
+      <section class="hero" id="hero">
+        <div class="hero-text reveal visible">
+          <span class="eyebrow">2026 夏 · 上海出发 · 滇西六日</span>
+          <h1>
+            <span>去腾冲，</span>
+            <span>把日子放慢到</span>
+            <span>一朵云的速度。</span>
+          </h1>
+          <p class="hero-copy">
+            从上海的灯火起飞，落在芒市湿润的夜里。六天里，古镇的水声、湿地的风、
+            茶海的清香、热海的白雾与火山的黑石，会一章一章把身体带回安静。
+          </p>
+          <div class="hero-actions">
+            <button class="btn" id="openStory" type="button">翻开六日章节</button>
+            <button class="btn ghost" id="openMaps" type="button">先看手绘地图</button>
+          </div>
+        </div>
+
+        <div class="hero-card reveal visible">
+          <div class="hero-map">
+            <img src="assets/images/overview.png" alt="腾冲 6 日疗休养手绘总览地图">
+            <div class="floating-note">
+              <div>
+                <strong>上海出发，向滇西慢慢抵达</strong>
+                <p>芒市转入腾冲，云雾、古镇、热泉与山林都在路上。</p>
+              </div>
+              <span class="route-pill">2026.07.14—07.19</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="stats reveal">
+        <div class="stat"><small>旅行天数</small><strong>6 日</strong></div>
+        <div class="stat"><small>核心地图</small><strong>10 张</strong></div>
+        <div class="stat"><small>目的地</small><strong>腾冲 · 芒市</strong></div>
+        <div class="stat"><small>旅行气质</small><strong>慢养</strong></div>
+      </div>
+
+      <section class="section" id="maps">
+        <div class="section-head reveal">
+          <div>
+            <span class="eyebrow">山水有路</span>
+            <h2 class="section-title">手绘地图画廊</h2>
+          </div>
+          <p class="section-desc">
+            每张地图都像夹在行程册里的小纸片：先看全局，再把古镇、湿地、茶海、热泉、
+            火山与植物园一一展开。
+          </p>
+        </div>
+
+        <div class="map-gallery">
+          <aside class="gallery-panel reveal">
+            <h3>按风景翻页</h3>
+            <p>不必急着决定先去哪里，先让地点在纸上亮起来。旅途中也可以按主题快速回看路线与记忆点。</p>
+            <div class="chips">
+              <button class="chip active" type="button" data-filter="全部">全部</button>
+              <button class="chip" type="button" data-filter="总览">总览</button>
+              <button class="chip" type="button" data-filter="城市">城市</button>
+              <button class="chip" type="button" data-filter="古镇">古镇</button>
+              <button class="chip" type="button" data-filter="历史">历史</button>
+              <button class="chip" type="button" data-filter="自然">自然</button>
+              <button class="chip" type="button" data-filter="温泉">温泉</button>
+              <button class="chip" type="button" data-filter="地质">地质</button>
+              <button class="chip" type="button" data-filter="森林">森林</button>
+              <button class="chip" type="button" data-filter="植物">植物</button>
+            </div>
+          </aside>
+          <div class="gallery-grid" id="mapGrid"></div>
+        </div>
+      </section>
+
+      <section class="section" id="story">
+        <div class="section-head reveal">
+          <div>
+            <span class="eyebrow">六日成章</span>
+            <h2 class="section-title">旅行章节</h2>
+          </div>
+          <p class="section-desc">
+            每天留一处主景，也留一点空白。路线、航班、车程与提醒都收在章节里，
+            读起来像游记，用起来像行程单。
+          </p>
+        </div>
+
+        <div class="story-layout">
+          <aside class="timeline reveal">
+            <h3>翻到哪一天</h3>
+            <div id="timelineTabs"></div>
+          </aside>
+          <div class="chapter-list" id="chapters"></div>
+        </div>
+      </section>
+
+      <section class="section food-section" id="food">
+        <div class="section-head reveal">
+          <div>
+            <span class="eyebrow">一路烟火</span>
+            <h2 class="section-title">腾冲芒市美食食单</h2>
+          </div>
+          <p class="section-desc">
+            不把美食做成一张密密麻麻的表，而是按住宿、路线和避坑场景重新收好。
+            想认真吃、顺路吃、临时备选，都能一眼找到。
+          </p>
+        </div>
+
+        <div class="food-lead reveal">
+          <div>
+            <p class="food-updated" id="foodUpdated"></p>
+            <h3>先定原则，再选餐厅。</h3>
+            <p id="foodSource"></p>
+          </div>
+          <div class="food-summary" id="foodSummary"></div>
+        </div>
+
+        <div class="food-priority-grid" id="foodTop"></div>
+
+        <div class="food-route-board reveal">
+          <div class="food-board-head">
+            <div>
+              <span class="eyebrow">按天落座</span>
+              <h3>从 D1 到 D6，吃什么更稳</h3>
+            </div>
+            <p>每天只保留真正有决策价值的餐厅和提醒，避免在路上临时翻长表。</p>
+          </div>
+          <div class="food-route-list" id="foodRoutes"></div>
+        </div>
+
+        <div class="food-map-section reveal">
+          <div class="food-board-head">
+            <div>
+              <span class="eyebrow">看图点餐</span>
+              <h3>四张美食地图</h3>
+            </div>
+            <p>地图适合出发前粗看，也适合到现场放大确认。点击图片可打开大图。</p>
+          </div>
+          <div class="food-map-grid" id="foodMaps"></div>
+        </div>
+
+        <div class="food-warning-grid" id="foodWarnings"></div>
+      </section>
+
+      <section class="section" id="bookmarks">
+        <div class="section-head reveal">
+          <div>
+            <span class="eyebrow">出发之前</span>
+            <h2 class="section-title">行前书签</h2>
+          </div>
+          <p class="section-desc">把真正会用到的信息放在随手能翻到的位置：航班、酒店、餐食、门票，还有那些会让旅途更从容的小准备。</p>
+        </div>
+
+        <div class="bookmarks">
+          <article class="bookmark reveal">
+            <div class="icon">飞</div>
+            <h3>交通</h3>
+            <p>傍晚从浦东起飞，夜里落到芒市。车灯沿山路向西，约两小时后抵达腾冲，把第一晚留给安顿与睡眠。</p>
+          </article>
+          <article class="bookmark reveal">
+            <div class="icon">宿</div>
+            <h3>住宿</h3>
+            <p>全程入住腾冲世纪金源 B 座。每天回到同一张床，行李不用反复迁徙，身体也有时间慢慢适应滇西气候。</p>
+          </article>
+          <article class="bookmark reveal">
+            <div class="icon">食</div>
+            <h3>用餐</h3>
+            <p>酒店含早，正餐按团队安排。若口味偏淡、忌辣或有饮食禁忌，提前告诉导游，让每一餐更贴近自己。</p>
+          </article>
+          <article class="bookmark reveal">
+            <div class="icon">票</div>
+            <h3>门票</h3>
+            <p>部分景区门票与热海温泉浴谷为自理项目。想泡汤的话，把泳衣、拖鞋与换洗衣物提前放进随身包。</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="notes">
+        <div class="section-head reveal">
+          <div>
+            <span class="eyebrow">一路轻声</span>
+            <h2 class="section-title">旅途边注</h2>
+          </div>
+          <p class="section-desc">提醒不必像规章。把它们写成路上的小纸条：防晒、保暖、慢行、补水，都是为了让风景停得更久。</p>
+        </div>
+
+        <div class="notes-grid">
+          <article class="note-card reveal">
+            <h3>给高原的一点耐心</h3>
+            <ul>
+              <li>早晚会凉，薄外套和舒适步行鞋比漂亮行李更有用。</li>
+              <li>阳光靠近山地时更直接，帽子、墨镜和防晒请随身。</li>
+              <li>刚抵达的前两天放慢脚步，多喝水，少饮酒，把呼吸留给山风。</li>
+              <li>经过寺庙、村寨与纪念空间时，轻声慢行，尊重当地的生活方式。</li>
+            </ul>
+          </article>
+          <article class="note-card light reveal">
+            <h3>雨会把山色洗得更亮</h3>
+            <p>雨季的腾冲常有小雨，云来得快也散得温柔。伞和轻便雨衣放包里，遇到雨就把行程走成另一种风景。</p>
+            <div class="weather-strip">
+              <div class="weather">07/14<br>小雨</div>
+              <div class="weather">07/15<br>小雨</div>
+              <div class="weather">07/16<br>小雨</div>
+              <div class="weather">07/17<br>小雨</div>
+              <div class="weather">07/18<br>小雨</div>
+              <div class="weather">07/19<br>小雨</div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="cta">
+        <div class="cta-card reveal">
+          <span class="eyebrow">带着雾气回去</span>
+          <h2>离开腾冲时，把一部分自己留在山水之间。</h2>
+          <p>
+            这是一页可以直接分享的六日旅行志：地图记住方向，章节记住故事，书签记住细节，
+            提醒照顾旅途里的每一个人。
+          </p>
+          <a class="btn" href="#hero">回到顶部</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      云南腾冲疗休养旅行志 · 六日山水与温泉手绘行程
+    </footer>
+  </div>
+
+  <section class="pdf-export" id="pdfExport" aria-hidden="true"></section>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="地图大图查看">
+    <div class="lightbox-inner">
+      <button id="closeLightbox" aria-label="关闭">×</button>
+      <img id="lightboxImg" alt="">
+      <div class="lightbox-caption">
+        <strong id="lightboxTitle"></strong>
+        <span id="lightboxDesc"></span>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/trip-data.js?v=20260706-1"></script>
+  <script src="assets/js/app.js?v=20260706-1"></script>
+</body>
+</html>
