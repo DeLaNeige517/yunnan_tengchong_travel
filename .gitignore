@@ -3,4 +3,3 @@ assets/.DS_Store
 .playwright-cli/
 .wrangler/
 node_modules/
-assets/ai-food-maps/previous-rounds/
