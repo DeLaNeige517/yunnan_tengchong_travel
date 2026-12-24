@@ -2,227 +2,437 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>AI生成版腾冲芒市手绘美食地图</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>AI手绘水彩美食地图册｜云南腾冲 · 芒市</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23292620'/%3E%3Cpath d='M18 42c9-17 18-26 30-28-4 11-10 21-18 30-4-4-8-5-12-2Z' fill='%23f7f0e5'/%3E%3Ccircle cx='22' cy='22' r='4' fill='%23bd8646'/%3E%3C/svg%3E">
   <style>
     :root {
-      --ink: #263026;
-      --muted: #635c4e;
-      --paper: rgba(255, 250, 238, .92);
-      --cream: #fff7e7;
-      --green: #557c45;
-      --jade: #247d77;
-      --orange: #d27c2c;
-      --red: #c94f3d;
-      --blue: #4e7795;
-      --shadow: rgba(46, 36, 20, .25);
+      --ink: #292620;
+      --ink-soft: #4c4338;
+      --muted: #62594e;
+      --paper: #f7f0e5;
+      --paper-soft: #fffaf2;
+      --paper-warm: #f1e5cf;
+      --green: #4e733e;
+      --jade: #28756e;
+      --orange: #b86c25;
+      --red: #a9432d;
+      --blue: #3f6680;
+      --line: rgba(41, 38, 32, .14);
+      --line-strong: rgba(41, 38, 32, .24);
+      --shadow: 0 2px 6px rgba(50, 37, 22, .05), 0 22px 54px rgba(50, 37, 22, .12);
+      --shadow-soft: 0 1px 3px rgba(50, 37, 22, .04), 0 12px 30px rgba(50, 37, 22, .08);
+      --font-display: "Songti SC", "STSong", "Kaiti SC", "STKaiti", Georgia, serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Arial, sans-serif;
+      --spring-snap: linear(0, 0.0543, 0.1756, 0.3201, 0.4626, 0.59, 0.697, 0.7828, 0.8491, 0.8987, 0.9346, 0.9598, 0.977, 0.9883, 1);
+      --dur-snap: 229ms;
+      --spring-glide: linear(0, 0.0246, 0.0841, 0.1626, 0.2493, 0.3371, 0.4216, 0.5002, 0.5716, 0.6352, 0.6912, 0.7399, 0.7819, 0.8178, 0.8483, 0.8741, 0.8958, 0.9139, 0.9291, 0.9417, 0.9521, 0.9608, 0.9679, 0.9738, 0.9786, 0.9826, 0.9858, 0.9885, 0.9906, 0.9924, 0.9939, 1);
+      --dur-glide: 497ms;
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-exit: cubic-bezier(0.55, 0, 1, 0.45);
     }
 
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
 
     body {
       margin: 0;
-      background: #e7d3a6;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 14% 8%, rgba(78, 115, 62, .11), transparent 28%),
+        radial-gradient(circle at 86% 12%, rgba(169, 67, 45, .1), transparent 26%),
+        linear-gradient(180deg, #faf3e6 0%, #f3e6cc 54%, #eadab8 100%);
       color: var(--ink);
-      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Arial, sans-serif;
+      font-family: var(--font-sans);
+      overflow-x: clip;
+      line-break: strict;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    img { max-width: 100%; display: block; }
+    :focus-visible {
+      outline: 2px solid var(--red);
+      outline-offset: 3px;
+    }
+
+    .scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      z-index: 50;
+      pointer-events: none;
+      background: linear-gradient(90deg, var(--jade), var(--orange), var(--red));
+      transform-origin: left center;
+      transform: scaleX(var(--scroll-progress, 0));
+    }
+
+    /* Floating Archival Toolbar */
+    .toolbar-wrap {
+      position: sticky;
+      top: 12px;
+      z-index: 30;
+      width: min(1200px, calc(100% - 24px));
+      margin: 12px auto 0;
     }
 
     .toolbar {
-      position: sticky;
-      top: 0;
-      z-index: 20;
       display: flex;
-      justify-content: center;
+      align-items: center;
+      justify-content: space-between;
       gap: 12px;
-      padding: 14px;
-      background: rgba(255, 250, 238, .92);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid rgba(38, 48, 38, .18);
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 250, 242, .88);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 2px 6px rgba(58, 44, 24, .06), 0 16px 36px rgba(58, 44, 24, .12);
     }
 
-    .toolbar a {
-      text-decoration: none;
+    .toolbar-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
       color: var(--ink);
-      padding: 8px 14px;
-      border: 1px solid rgba(38, 48, 38, .2);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 7px 12px 7px 8px;
       border-radius: 999px;
-      background: #fffaf0;
+      white-space: nowrap;
+      transition: background-color 180ms var(--ease-out), transform 100ms var(--ease-out);
+    }
+    .toolbar-back:hover { background: rgba(41, 38, 32, .07); }
+    .toolbar-back:active { transform: scale(.97); }
+
+    .toolbar-seal {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--ink);
+      color: #fffaf2;
+      font-family: var(--font-display);
       font-size: 14px;
     }
 
-    .gallery {
-      width: 1440px;
-      margin: 28px auto;
-      display: grid;
-      gap: 42px;
+    .toolbar-tabs {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 999px;
+      background: rgba(234, 216, 172, .42);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .toolbar-tabs::-webkit-scrollbar { display: none; }
+
+    .tab-pill {
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      left: 0;
+      width: 0;
+      border-radius: 999px;
+      background: var(--ink);
+      pointer-events: none;
+      opacity: 0;
+      transform: translate3d(0, 0, 0);
+      transition: transform var(--dur-snap) var(--spring-snap), width var(--dur-snap) var(--spring-snap), opacity 160ms var(--ease-out);
+    }
+    .tab-pill.is-ready { opacity: 1; }
+
+    .toolbar-tab {
+      position: relative;
+      z-index: 1;
+      border: 0;
+      background: transparent;
+      color: var(--ink-soft);
+      text-decoration: none;
+      padding: 8px 13px;
+      border-radius: 999px;
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: color 180ms var(--ease-out), transform 100ms var(--ease-out);
+    }
+    .toolbar-tab:hover { color: var(--ink); }
+    .toolbar-tab:active { transform: scale(.96); }
+    .toolbar-tab.active { color: #fffaf2; }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 0 0 auto;
     }
 
-    body.single .toolbar { display: none; }
-    body.single { background: #fff; }
-    body.single .gallery { margin: 0; gap: 0; }
+    .toolbar-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: var(--paper-soft);
+      color: var(--ink);
+      text-decoration: none;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 180ms var(--ease-out), color 180ms var(--ease-out), border-color 180ms var(--ease-out), transform 100ms var(--ease-out);
+    }
+    .toolbar-btn:hover {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #fffaf2;
+    }
+    .toolbar-btn:active { transform: scale(.96); }
+
+    /* Gallery Container */
+    .gallery {
+      width: min(1200px, calc(100% - 32px));
+      margin: 24px auto 48px;
+      display: grid;
+      gap: 32px;
+    }
+
     body.single .map { display: none; }
     body.single[data-map="stay"] #stay,
     body.single[data-map="heshun"] #heshun,
     body.single[data-map="scenic"] #scenic,
-    body.single[data-map="mangshi"] #mangshi { display: block; }
+    body.single[data-map="mangshi"] #mangshi { display: grid; }
 
+    /* Split Archival Atlas Folio */
     .map {
+      display: grid;
+      grid-template-columns: minmax(360px, 1.04fr) minmax(0, .96fr);
+      gap: 26px;
+      align-items: start;
+      padding: 24px;
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      background: rgba(255, 250, 242, .88);
+      box-shadow: var(--shadow);
+      scroll-margin-top: 86px;
+      animation: folioReveal 340ms var(--ease-out) both;
+    }
+    @keyframes folioReveal {
+      from { opacity: .45; transform: translate3d(0, 10px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+
+    .map-artwork-col {
+      position: sticky;
+      top: 84px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .art-frame {
       position: relative;
-      width: 1440px;
-      height: 2160px;
+      border-radius: 20px;
+      padding: 12px;
+      background: linear-gradient(180deg, #f5ead4, #ebdcc0);
+      border: 1px solid rgba(41, 38, 32, .12);
+      cursor: zoom-in;
       overflow: hidden;
-      border: 18px solid #fff9eb;
-      border-radius: 34px;
-      box-shadow: 0 26px 80px var(--shadow);
-      background-size: cover;
-      background-position: center;
-      isolation: isolate;
+      transition: transform var(--dur-snap) var(--spring-snap), box-shadow 220ms var(--ease-out);
     }
+    .art-frame:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 18px 40px rgba(50, 37, 22, .15);
+    }
+    .art-frame img {
+      width: 100%;
+      height: auto;
+      max-height: 76vh;
+      object-fit: contain;
+      border-radius: 12px;
+      transition: transform 420ms var(--ease-out);
+    }
+    .art-frame:hover img { transform: scale(1.018); }
 
-    .map::after {
-      content: "";
+    .art-zoom-pill {
       position: absolute;
-      inset: 0;
-      z-index: 1;
-      pointer-events: none;
-      background:
-        linear-gradient(180deg, rgba(255,250,235,.70), rgba(255,250,235,.08) 22%, rgba(255,250,235,.04) 80%, rgba(255,250,235,.48)),
-        radial-gradient(circle at 12% 10%, rgba(255,250,235,.7), transparent 25%),
-        radial-gradient(circle at 82% 92%, rgba(255,250,235,.55), transparent 22%);
-      mix-blend-mode: normal;
+      right: 20px;
+      bottom: 20px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: rgba(41, 38, 32, .84);
+      color: #fffaf2;
+      font-size: 12.5px;
+      font-weight: 600;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      opacity: 0;
+      transform: translate3d(0, 4px, 0);
+      transition: opacity 180ms var(--ease-out), transform var(--dur-snap) var(--spring-snap);
+    }
+    .art-frame:hover .art-zoom-pill,
+    .art-frame:focus-visible .art-zoom-pill {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
     }
 
-    #stay { background-image: url("assets/ai-food-maps/base-01-stay.png"); }
-    #heshun { background-image: url("assets/ai-food-maps/base-02-heshun.png"); }
-    #scenic { background-image: url("assets/ai-food-maps/base-03-scenic.png"); }
-    #mangshi { background-image: url("assets/ai-food-maps/base-04-mangshi.png"); }
-
-    .title, .card, .note, .stamp, .route, .source {
-      position: absolute;
-      z-index: 3;
+    .art-caption {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 12px;
+      padding: 2px 4px;
+      color: var(--muted);
+      font-size: 13px;
     }
 
-    .title {
-      left: 64px;
-      top: 54px;
-      max-width: 900px;
-      padding: 28px 34px 30px;
-      border-radius: 30px;
-      background: rgba(255, 250, 238, .78);
-      border: 2px solid rgba(38, 48, 38, .14);
-      box-shadow: 0 18px 45px rgba(46, 36, 20, .12);
+    /* Right Column: Structured Editorial Food Index */
+    .map-index-col {
+      display: grid;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .title-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--line);
     }
 
     .kicker {
       display: inline-flex;
-      padding: 8px 14px;
+      padding: 5px 12px;
       border-radius: 999px;
-      background: rgba(255, 250, 238, .86);
-      border: 1px solid rgba(38, 48, 38, .22);
-      color: var(--muted);
-      font-size: 23px;
-      font-weight: 800;
-    }
-
-    h1 {
-      margin: 14px 0 8px;
-      font-family: "Kaiti SC", "STKaiti", "Songti SC", serif;
-      font-size: 62px;
-      line-height: 1.08;
-      letter-spacing: 0;
-    }
-
-    .title p {
-      margin: 0;
-      font-size: 23px;
-      line-height: 1.45;
-      color: #474339;
+      background: var(--paper-warm);
+      border: 1px solid rgba(41, 38, 32, .12);
+      color: #6b5234;
+      font-size: 12.5px;
       font-weight: 700;
+    }
+
+    .title-header h1 {
+      margin: 10px 0 8px;
+      font-family: var(--font-display);
+      font-size: 2.15rem;
+      line-height: 1.18;
+      color: var(--ink);
+    }
+
+    .title-header p {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.68;
+      color: var(--muted);
     }
 
     .stamp {
-      right: 78px;
-      top: 72px;
-      width: 245px;
-      padding: 18px 18px;
-      border: 3px solid rgba(201, 79, 61, .78);
-      border-radius: 22px;
-      background: rgba(255, 250, 238, .84);
+      flex: 0 0 auto;
+      padding: 10px 14px;
+      border: 2px solid rgba(169, 67, 45, .68);
+      border-radius: 14px;
+      background: rgba(255, 250, 240, .92);
       color: var(--red);
       text-align: center;
-      font-size: 25px;
+      font-size: 13.5px;
       line-height: 1.35;
-      font-weight: 900;
-      transform: rotate(2.5deg);
-      box-shadow: 7px 8px 0 rgba(201, 79, 61, .13);
+      font-weight: 800;
+      transform: rotate(2deg);
+      white-space: nowrap;
     }
 
-    .card {
-      width: 370px;
-      padding: 17px 18px 16px;
-      border-radius: 24px 18px 28px 20px;
-      background: var(--paper);
-      border: 2px solid rgba(38, 48, 38, .22);
-      box-shadow: 8px 10px 0 rgba(46, 36, 20, .16);
-    }
-
-    .card::after {
-      content: "";
-      position: absolute;
-      left: 34px;
-      bottom: -22px;
-      border-left: 12px solid transparent;
-      border-right: 12px solid transparent;
-      border-top: 24px solid currentColor;
-      opacity: .72;
-    }
-
-    .card h2 {
-      margin: 0 0 8px;
+    .route-chips {
       display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .route {
+      display: inline-flex;
       align-items: center;
-      gap: 10px;
-      color: currentColor;
-      font-size: 28px;
-      line-height: 1.15;
-      letter-spacing: 0;
-    }
-
-    .badge {
-      display: inline-grid;
-      place-items: center;
-      min-width: 56px;
-      height: 38px;
-      padding: 0 9px;
-      border-radius: 999px;
-      color: #fffaf0;
-      font-size: 20px;
-      font-weight: 900;
-    }
-
-    .green .badge { background: var(--green); }
-    .jade .badge { background: var(--jade); }
-    .orange .badge { background: var(--orange); }
-    .red .badge { background: var(--red); }
-    .blue .badge { background: var(--blue); }
-
-    .card p {
-      margin: 0 0 8px;
-      color: #3f3b32;
-      font-size: 20px;
-      line-height: 1.35;
+      padding: 7px 12px;
+      border-radius: 12px;
+      background: rgba(241, 229, 207, .65);
+      border: 1px solid rgba(41, 38, 32, .12);
+      color: var(--ink-soft);
+      font-size: 13px;
       font-weight: 700;
     }
 
-    .src {
-      display: inline-block;
-      padding: 7px 10px;
-      border-radius: 12px;
-      background: rgba(231, 213, 167, .78);
-      color: #665b47;
-      font-size: 16px;
-      line-height: 1.25;
-      font-weight: 900;
+    .note.warning {
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 1.5px solid rgba(169, 67, 45, .42);
+      border-left: 4px solid var(--red);
+      background: rgba(169, 67, 45, .06);
+      color: #7d2c1b;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .note.warning h3 {
+      margin: 0 0 4px;
+      font-size: 15px;
+      color: var(--red);
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .card {
+      padding: 15px 16px;
+      border-radius: 18px;
+      background: var(--paper-soft);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: transform var(--dur-snap) var(--spring-snap), box-shadow 200ms var(--ease-out), border-color 200ms var(--ease-out);
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: currentColor;
+      box-shadow: 0 12px 26px rgba(50, 37, 22, .11);
+    }
+
+    .card h2 {
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: currentColor;
+      font-size: 16.5px;
+      line-height: 1.3;
+    }
+
+    .badge {
+      flex: 0 0 auto;
+      display: inline-grid;
+      place-items: center;
+      min-width: 38px;
+      height: 26px;
+      padding: 0 8px;
+      border-radius: 999px;
+      color: #fffaf0;
+      font-size: 12.5px;
+      font-weight: 800;
     }
 
     .green { color: var(--green); }
@@ -231,265 +441,803 @@
     .red { color: var(--red); }
     .blue { color: var(--blue); }
 
-    .route {
-      padding: 10px 14px;
-      border-radius: 14px;
-      background: rgba(255, 250, 238, .9);
-      border: 2px solid rgba(38, 48, 38, .18);
-      box-shadow: 5px 6px 0 rgba(46, 36, 20, .1);
-      color: #333c31;
-      font-size: 22px;
-      line-height: 1.25;
-      font-weight: 900;
+    .green .badge { background: var(--green); }
+    .jade .badge { background: var(--jade); }
+    .orange .badge { background: var(--orange); }
+    .red .badge { background: var(--red); }
+    .blue .badge { background: var(--blue); }
+
+    .card p {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 13.5px;
+      line-height: 1.55;
     }
 
-    .note, .source {
-      padding: 18px 22px;
-      border-radius: 22px;
-      background: rgba(255, 250, 238, .9);
-      border: 2px dashed rgba(38, 48, 38, .26);
-      color: #454035;
-      font-size: 18px;
-      line-height: 1.5;
+    .src {
+      margin-top: auto;
+      display: inline-block;
+      padding: 5px 9px;
+      border-radius: 10px;
+      background: rgba(235, 221, 189, .62);
+      color: #5b503f;
+      font-size: 12px;
+      line-height: 1.35;
       font-weight: 700;
-      box-shadow: 0 12px 30px rgba(46, 36, 20, .11);
+      font-variant-numeric: tabular-nums;
     }
-
-    .note h3, .source h3 {
-      margin: 0 0 8px;
-      font-family: "Kaiti SC", "STKaiti", "Songti SC", serif;
-      font-size: 31px;
-      color: var(--ink);
-    }
-
-    .warning {
-      border: 3px solid rgba(201, 79, 61, .78);
-      color: var(--red);
-      background: rgba(255, 250, 238, .92);
-      transform: rotate(-2deg);
+    .card.red .src {
+      background: rgba(169, 67, 45, .1);
+      color: #843120;
     }
 
     .footerline {
-      position: absolute;
-      left: 64px;
-      right: 64px;
-      bottom: 48px;
-      z-index: 3;
       display: grid;
-      grid-template-columns: 1.55fr 1fr;
-      gap: 20px;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 12px;
+      padding-top: 4px;
     }
 
-    .footerline .note,
-    .footerline .source {
-      position: static;
+    .note, .source {
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: rgba(247, 240, 229, .78);
+      border: 1px dashed rgba(41, 38, 32, .22);
+      color: var(--ink-soft);
+      font-size: 13.5px;
+      line-height: 1.62;
+    }
+
+    .note h3, .source h3 {
+      margin: 0 0 6px;
+      font-family: var(--font-display);
+      font-size: 16.5px;
+      color: var(--ink);
+    }
+
+    .page-footer {
+      width: min(1200px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 20px 12px 56px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13.5px;
+      border-top: 1px solid var(--line);
+    }
+
+    /* Interactive Lightbox (Portal Bridge Escape-first compatible!) */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(24, 20, 16, .88);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms var(--ease-exit), visibility 0s linear 180ms;
+    }
+    .lightbox.open {
+      visibility: visible;
+      opacity: 1;
+      pointer-events: auto;
+      transition: opacity 240ms var(--ease-out), visibility 0s linear 0s;
+    }
+    .lightbox-inner {
+      width: min(1120px, 96vw);
+      max-height: 92vh;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      gap: 12px;
+      transform: scale(.955) translate3d(0, 8px, 0);
+      opacity: 0;
+      transition: transform 180ms var(--ease-exit), opacity 160ms var(--ease-exit);
+    }
+    .lightbox.open .lightbox-inner {
+      transform: scale(1) translate3d(0, 0, 0);
+      opacity: 1;
+      transition: transform var(--dur-glide) var(--spring-glide), opacity 220ms var(--ease-out);
+    }
+    .lightbox-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .lightbox-counter {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 250, 242, .14);
+      color: #fffaf2;
+      font-size: 13px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .lightbox-controls {
+      display: flex;
+      gap: 8px;
+    }
+    .lightbox-btn {
+      border: 1px solid rgba(255, 250, 242, .24);
+      background: rgba(255, 250, 242, .12);
+      color: #fffaf2;
+      border-radius: 999px;
+      min-width: 40px;
+      height: 40px;
+      padding: 0 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font: inherit;
+      font-size: 18px;
+      transition: background-color 150ms var(--ease-out), transform 100ms var(--ease-out);
+    }
+    .lightbox-btn:hover { background: rgba(255, 250, 242, .24); }
+    .lightbox-btn:active { transform: scale(.94); }
+    .lightbox-zoom { font-size: 13.5px; font-weight: 600; padding: 0 14px; }
+    .lightbox-zoom[aria-pressed="true"] { background: var(--red); border-color: var(--red); }
+    .lightbox-close { background: rgba(255, 250, 242, .92); color: var(--ink); font-size: 22px; }
+    .lightbox-stage {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border-radius: 16px;
+      max-height: 76vh;
+      cursor: zoom-in;
+    }
+    .lightbox-stage.is-zoomed { cursor: grab; }
+    .lightbox-stage.is-dragging { cursor: grabbing; }
+    .lightbox img {
+      max-width: 100%;
+      max-height: 76vh;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 12px;
+      transform: translate3d(var(--pan-x, 0px), var(--pan-y, 0px), 0) scale(var(--zoom, 1));
+      transition: transform var(--dur-glide) var(--spring-glide);
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+    .lightbox-stage.is-dragging img { transition: none; }
+    .lightbox-caption {
+      color: #fffaf2;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 14px;
+    }
+    .lightbox-caption strong { font-family: var(--font-display); font-size: 1.15rem; }
+    .lightbox-caption span { font-size: 13.5px; color: rgba(255, 250, 242, .8); }
+
+    @media (max-width: 1020px) {
+      .map { grid-template-columns: 1fr; padding: 20px; }
+      .map-artwork-col { position: static; }
+      .art-frame img { max-height: 68vh; }
+    }
+
+    @media (max-width: 920px) {
+      .toolbar {
+        flex-wrap: wrap;
+        border-radius: 22px;
+        padding: 10px 12px;
+        gap: 8px;
+      }
+      .toolbar-tabs { order: 3; width: 100%; }
+    }
+
+    @media (max-width: 640px) {
+      .toolbar-wrap { width: calc(100% - 16px); top: 8px; margin-top: 8px; }
+      .toolbar-back { font-size: 13.5px; padding: 6px 10px 6px 6px; }
+      .toolbar-btn { padding: 7px 11px; font-size: 12.5px; }
+      .toolbar-tab { padding: 7px 11px; font-size: 13px; }
+      .gallery { width: calc(100% - 24px); margin: 14px auto 28px; gap: 20px; }
+      .map { padding: 15px; border-radius: 20px; gap: 16px; }
+      .title-header { flex-direction: column; gap: 10px; }
+      .title-header h1 { font-size: 1.65rem; }
+      .stamp { transform: none; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; }
+      .stamp br { display: none; }
+      .stamp span + span::before { content: " · "; opacity: .65; }
+      .card-grid,
+      .footerline { grid-template-columns: 1fr; }
+      .art-zoom-pill { opacity: 0; }
+      .page-footer { padding: 18px 16px 92px; }
+      .lightbox { padding: 14px; }
+      .lightbox-caption { display: grid; gap: 4px; }
     }
 
     @media print {
-      .toolbar { display: none; }
-      .gallery { margin: 0; gap: 0; }
-      .map { box-shadow: none; border-radius: 0; page-break-after: always; }
+      body { background: #fff; }
+      .scroll-progress,
+      .toolbar-wrap,
+      .art-zoom-pill,
+      .page-footer,
+      .lightbox { display: none !important; }
+      .gallery { width: 100%; margin: 0; gap: 16px; }
+      .map { box-shadow: none; border-radius: 0; break-after: page; page-break-after: always; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .map { animation: none !important; }
+      .lightbox-inner { transform: none !important; }
+      *, *::before, *::after {
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+      }
     }
   </style>
 </head>
 <body>
-  <nav class="toolbar">
-    <a href="?map=stay">AI住宿附近图</a>
-    <a href="?map=heshun">AI和顺古镇图</a>
-    <a href="?map=scenic">AI景区路线图</a>
-    <a href="?map=mangshi">AI芒市收尾图</a>
-  </nav>
+  <div class="scroll-progress" aria-hidden="true"></div>
+
+  <div class="toolbar-wrap">
+    <nav class="toolbar" aria-label="AI 美食地图切换导航">
+      <a class="toolbar-back" href="index.html#food">
+        <span class="toolbar-seal" aria-hidden="true">滇</span>
+        <span>← 返回旅行志</span>
+      </a>
+      <div class="toolbar-tabs" id="mapTabs" role="tablist" aria-label="按片区查看 AI 水彩美食地图">
+        <span class="tab-pill" id="tabPill" aria-hidden="true"></span>
+        <a class="toolbar-tab active" role="tab" aria-selected="true" data-view="all" href="ai-food-maps.html">全部 4 图</a>
+        <a class="toolbar-tab" role="tab" aria-selected="false" data-view="stay" href="?map=stay">住宿附近</a>
+        <a class="toolbar-tab" role="tab" aria-selected="false" data-view="heshun" href="?map=heshun">和顺古镇</a>
+        <a class="toolbar-tab" role="tab" aria-selected="false" data-view="scenic" href="?map=scenic">景区路线</a>
+        <a class="toolbar-tab" role="tab" aria-selected="false" data-view="mangshi" href="?map=mangshi">芒市收尾</a>
+      </div>
+      <div class="toolbar-actions">
+        <a class="toolbar-btn" id="vectorEditionLink" href="food-maps.html">矢量路线版</a>
+        <button class="toolbar-btn" id="printMaps" type="button">打印</button>
+      </div>
+    </nav>
+  </div>
 
   <main class="gallery">
-    <section class="map" id="stay">
-      <header class="title">
-        <span class="kicker">AI手绘 · 住宿附近</span>
-        <h1>世纪金源 B 座<br>步行与短车程美食图</h1>
-        <p>第一晚到得晚，优先近、热、稳；特色餐放到不赶时间时吃。</p>
-      </header>
-      <div class="stamp">D1-D5<br>回酒店后可用</div>
+    <section class="map" id="stay" aria-label="AI手绘 世纪金源住宿附近美食地图">
+      <div class="map-artwork-col">
+        <div
+          class="art-frame"
+          role="button"
+          tabindex="0"
+          data-img="assets/ai-food-maps/04-mangshi-finale-ai.png"
+          data-title="世纪金源 B 座 · 世纪城附近美食地图"
+          data-desc="围绕住宿原点世纪金源 B 座，标注步行与短车程餐厅及暂停营业提示。"
+          aria-label="放大查看世纪城附近 AI 手绘美食地图"
+        >
+          <img src="assets/ai-food-maps/04-mangshi-finale-ai.png" width="1091" height="1442" alt="腾冲世纪城附近 AI 水彩美食地图">
+          <span class="art-zoom-pill" aria-hidden="true">点击放大细看</span>
+        </div>
+        <div class="art-caption">
+          <span>图 01 / 04 · 水彩美食图</span>
+          <span>点击画卷可 1.9× 缩放与拖拽</span>
+        </div>
+      </div>
 
-      <div class="route" style="left:545px;top:1060px;">住宿原点：世纪金源 B 座</div>
-      <div class="route" style="left:600px;top:1288px;">世纪城内/周边：步行或短车程优先</div>
+      <div class="map-index-col">
+        <header class="title-header">
+          <div>
+            <span class="kicker">AI手绘 · 住宿附近</span>
+            <h1>世纪金源 B 座<br>步行与短车程美食图</h1>
+            <p>第一晚到得晚，优先近、热、稳；特色餐放到不赶时间时吃。</p>
+          </div>
+          <div class="stamp"><span>D1-D5</span><br><span>回酒店后可用</span></div>
+        </header>
 
-      <article class="card red" style="left:96px;top:676px;">
-        <h2><span class="badge">C</span>滇西野生菌</h2>
-        <p>位置近，但先不安排；出发当天再查营业。</p>
-        <span class="src">DP 4.1/2002条/¥105｜页面显示暂停营业</span>
-      </article>
-      <article class="card green" style="left:104px;top:1010px;">
-        <h2><span class="badge">A-</span>西董花园餐厅</h2>
-        <p>本地菜正餐：烤鸡、小耳猪、大救驾。</p>
-        <span class="src">DP 3244条｜¥89｜XHS 本地/不踩坑</span>
-      </article>
-      <article class="card green" style="right:98px;top:522px;">
-        <h2><span class="badge">A-</span>腾越荟·花园私厨</h2>
-        <p>环境型一餐：蒜香鱼、菌菇、八宝饭。</p>
-        <span class="src">DP 1690条｜¥298｜XHS 私厨热帖</span>
-      </article>
-      <article class="card jade" style="right:96px;top:1040px;">
-        <h2><span class="badge">A-</span>刘记老火塘野生菌·土鸡</h2>
-        <p>菌汤土鸡、铜锅饭；比临时找店更稳。</p>
-        <span class="src">DP 1080条｜¥75｜XHS 菌锅热度</span>
-      </article>
-      <article class="card orange" style="left:200px;top:1418px;">
-        <h2><span class="badge">B</span>世纪金源中餐/自助</h2>
-        <p>晚到、下雨、累了：热菜热汤优先。</p>
-        <span class="src">自助DP1082条/¥132｜中餐DP117条/¥96</span>
-      </article>
-      <article class="card jade" style="right:190px;top:1495px;">
-        <h2><span class="badge">B+</span>菌腾冲火锅</h2>
-        <p>菌菇火锅备选；不赶时间再吃。</p>
-        <span class="src">DP 244条｜¥103｜出发前查排队</span>
-      </article>
+        <div class="route-chips">
+          <span class="route">住宿原点：世纪金源 B 座</span>
+          <span class="route">世纪城内/周边：步行或短车程优先</span>
+        </div>
 
-      <div class="footerline">
-        <div class="note"><h3>吃法提示</h3>首选西董或刘记；想要精致环境选腾越荟。菌锅必须煮透，第一晚深夜不安排重餐。</div>
-        <div class="source"><h3>来源</h3>DP=大众点评评价数/人均/推荐菜；XHS=小红书搜索页热词与避坑信号。</div>
+        <div class="card-grid">
+          <article class="card green">
+            <h2><span class="badge">A-</span>西董花园餐厅</h2>
+            <p>本地菜正餐：烤鸡、小耳猪、大救驾。</p>
+            <span class="src">DP 3244条｜¥89｜XHS 本地/不踩坑</span>
+          </article>
+          <article class="card jade">
+            <h2><span class="badge">A-</span>刘记老火塘野生菌·土鸡</h2>
+            <p>菌汤土鸡、铜锅饭；比临时找店更稳。</p>
+            <span class="src">DP 1080条｜¥75｜XHS 菌锅热度</span>
+          </article>
+          <article class="card green">
+            <h2><span class="badge">A-</span>腾越荟·花园私厨</h2>
+            <p>环境型一餐：蒜香鱼、菌菇、八宝饭。</p>
+            <span class="src">DP 1690条｜¥298｜XHS 私厨热帖</span>
+          </article>
+          <article class="card jade">
+            <h2><span class="badge">B+</span>菌腾冲火锅</h2>
+            <p>菌菇火锅备选；不赶时间再吃。</p>
+            <span class="src">DP 244条｜¥103｜出发前查排队</span>
+          </article>
+          <article class="card orange">
+            <h2><span class="badge">B</span>世纪金源中餐/自助</h2>
+            <p>晚到、下雨、累了：热菜热汤优先。</p>
+            <span class="src">自助DP1082条/¥132｜中餐DP117条/¥96</span>
+          </article>
+          <article class="card red">
+            <h2><span class="badge">C</span>滇西野生菌</h2>
+            <p>位置近，但先不安排；出发当天再查营业。</p>
+            <span class="src">DP 4.1/2002条/¥105｜页面显示暂停营业</span>
+          </article>
+        </div>
+
+        <div class="footerline">
+          <div class="note"><h3>吃法提示</h3>首选西董或刘记；想要精致环境选腾越荟。菌锅必须煮透，第一晚深夜不安排重餐。</div>
+          <div class="source"><h3>来源</h3>DP=大众点评评价数/人均/推荐菜；XHS=小红书搜索页热词与避坑信号。</div>
+        </div>
       </div>
     </section>
 
-    <section class="map" id="heshun">
-      <header class="title">
-        <span class="kicker">AI手绘 · D2 和顺古镇</span>
-        <h1>古镇慢走<br>家常菜与铜瓢牛肉环线</h1>
-        <p>从酒店约 7 km / 20 分钟到古镇，进镇后按排队情况切换同级备选。</p>
-      </header>
-      <div class="stamp">7月15日<br>古镇日</div>
+    <section class="map" id="heshun" aria-label="AI手绘 D2 和顺古镇美食地图">
+      <div class="map-artwork-col">
+        <div
+          class="art-frame"
+          role="button"
+          tabindex="0"
+          data-img="assets/ai-food-maps/01-stay-nearby-ai.png"
+          data-title="D2 和顺古镇 · 家常菜与铜瓢牛肉美食图"
+          data-desc="从世纪金源 B 座出发约 7 km / 20 min，进镇沿步行环线按排队切换 A/A- 档。"
+          aria-label="放大查看和顺古镇 AI 手绘美食地图"
+        >
+          <img src="assets/ai-food-maps/01-stay-nearby-ai.png" width="887" height="1774" alt="和顺古镇家常菜与铜瓢牛肉 AI 水彩美食地图" loading="lazy">
+          <span class="art-zoom-pill" aria-hidden="true">点击放大细看</span>
+        </div>
+        <div class="art-caption">
+          <span>图 02 / 04 · 水彩美食图</span>
+          <span>点击画卷可 1.9× 缩放与拖拽</span>
+        </div>
+      </div>
 
-      <div class="route" style="left:152px;top:1572px;">世纪金源 B 座：出发约 7 km / 20 min</div>
-      <div class="route" style="left:720px;top:650px;">和顺古镇入口</div>
+      <div class="map-index-col">
+        <header class="title-header">
+          <div>
+            <span class="kicker">AI手绘 · D2 和顺古镇</span>
+            <h1>古镇慢走<br>家常菜与铜瓢牛肉环线</h1>
+            <p>从酒店约 7 km / 20 分钟到古镇，进镇后按排队情况切换同级备选。</p>
+          </div>
+          <div class="stamp"><span>7月15日</span><br><span>古镇日</span></div>
+        </header>
 
-      <article class="card green" style="left:560px;top:760px;">
-        <h2><span class="badge">A</span>妈妈的味道</h2>
-        <p>家常腾冲菜：大救驾、干豆片、热汤。</p>
-        <span class="src">DP 12335条｜¥84｜XHS 没有踩坑</span>
-      </article>
-      <article class="card green" style="right:82px;top:612px;">
-        <h2><span class="badge">A</span>龙姐私房菜</h2>
-        <p>古宅私房：油鸡枞、糖醋排骨、大救驾。</p>
-        <span class="src">DP 4913条｜¥80｜XHS 最好一顿/本地</span>
-      </article>
-      <article class="card jade" style="right:160px;top:1100px;">
-        <h2><span class="badge">A-</span>牛牛家铜瓢牛肉</h2>
-        <p>铜瓢牛肉、带皮牛肉、牛肚；排队久就换。</p>
-        <span class="src">DP 6030条｜¥83｜XHS 必吃榜热度</span>
-      </article>
-      <article class="card jade" style="left:420px;top:1295px;">
-        <h2><span class="badge">A-</span>和顺家宴私房菜</h2>
-        <p>人均友好：小耳猪、大救驾、土锅子。</p>
-        <span class="src">DP 3525条｜¥66｜XHS 家常/不踩雷</span>
-      </article>
-      <article class="card orange" style="right:78px;top:342px;">
-        <h2><span class="badge">B+</span>花姐私房菜</h2>
-        <p>环境型：八宝饭、养生鸡汤；先看人均。</p>
-        <span class="src">DP 4406条｜¥182｜人均高，先看菜单</span>
-      </article>
+        <div class="route-chips">
+          <span class="route">世纪金源 B 座：出发约 7 km / 20 min</span>
+          <span class="route">和顺古镇入口</span>
+        </div>
 
-      <div class="footerline">
-        <div class="note"><h3>路线建议</h3>古镇内不追单店，按排队情况在 A/A- 档切换。家常菜、私房菜比临时找店更稳。</div>
-        <div class="source"><h3>吃法排序</h3>想稳：家常/私房。想特色：铜瓢牛肉。想环境：古宅私房。</div>
+        <div class="card-grid">
+          <article class="card green">
+            <h2><span class="badge">A</span>妈妈的味道</h2>
+            <p>家常腾冲菜：大救驾、干豆片、热汤。</p>
+            <span class="src">DP 12335条｜¥84｜XHS 没有踩坑</span>
+          </article>
+          <article class="card green">
+            <h2><span class="badge">A</span>龙姐私房菜</h2>
+            <p>古宅私房：油鸡枞、糖醋排骨、大救驾。</p>
+            <span class="src">DP 4913条｜¥80｜XHS 最好一顿/本地</span>
+          </article>
+          <article class="card jade">
+            <h2><span class="badge">A-</span>牛牛家铜瓢牛肉</h2>
+            <p>铜瓢牛肉、带皮牛肉、牛肚；排队久就换。</p>
+            <span class="src">DP 6030条｜¥83｜XHS 必吃榜热度</span>
+          </article>
+          <article class="card jade">
+            <h2><span class="badge">A-</span>和顺家宴私房菜</h2>
+            <p>人均友好：小耳猪、大救驾、土锅子。</p>
+            <span class="src">DP 3525条｜¥66｜XHS 家常/不踩雷</span>
+          </article>
+          <article class="card orange">
+            <h2><span class="badge">B+</span>花姐私房菜</h2>
+            <p>环境型：八宝饭、养生鸡汤；先看人均。</p>
+            <span class="src">DP 4406条｜¥182｜人均高，先看菜单</span>
+          </article>
+        </div>
+
+        <div class="footerline">
+          <div class="note"><h3>路线建议</h3>古镇内不追单店，按排队情况在 A/A- 档切换。家常菜、私房菜比临时找店更稳。</div>
+          <div class="source"><h3>吃法排序</h3>想稳：家常/私房。想特色：铜瓢牛肉。想环境：古宅私房。</div>
+        </div>
       </div>
     </section>
 
-    <section class="map" id="scenic">
-      <header class="title">
-        <span class="kicker">AI手绘 · D3-D5 景区路线</span>
-        <h1>湿地、热海、火山<br>顺路吃与明确避坑</h1>
-        <p>这三天团餐已含，地图只做“团餐不合口味/临时加餐”的备选。</p>
-      </header>
-      <div class="stamp">D3-D5<br>路线备选</div>
+    <section class="map" id="scenic" aria-label="AI手绘 D3-D5 景区路线美食地图">
+      <div class="map-artwork-col">
+        <div
+          class="art-frame"
+          role="button"
+          tabindex="0"
+          data-img="assets/ai-food-maps/02-heshun-town-ai.png"
+          data-title="D3-D5 湿地 · 热海 · 火山 顺路美食与避坑地图"
+          data-desc="把北海湿地、热海公园、火山地质公园三段合在一张图里，标出明码标价备选与避坑边界。"
+          aria-label="放大查看景区路线 AI 手绘美食地图"
+        >
+          <img src="assets/ai-food-maps/02-heshun-town-ai.png" width="1091" height="1441" alt="湿地热海火山顺路美食与避坑 AI 水彩地图" loading="lazy">
+          <span class="art-zoom-pill" aria-hidden="true">点击放大细看</span>
+        </div>
+        <div class="art-caption">
+          <span>图 03 / 04 · 水彩美食图</span>
+          <span>点击画卷可 1.9× 缩放与拖拽</span>
+        </div>
+      </div>
 
-      <div class="route" style="left:105px;top:1586px;">世纪金源 B 座：每天回同一酒店</div>
-      <div class="route" style="right:110px;top:542px;">北海湿地：约13 km / 25 min</div>
-      <div class="route" style="right:72px;top:1376px;">热海公园：约14 km / 30 min</div>
-      <div class="route" style="right:74px;top:1640px;">火山公园：约25 km / 45-60 min</div>
+      <div class="map-index-col">
+        <header class="title-header">
+          <div>
+            <span class="kicker">AI手绘 · D3-D5 景区路线</span>
+            <h1>湿地、热海、火山<br>顺路吃与明确避坑</h1>
+            <p>这三天团餐已含，地图只做“团餐不合口味/临时加餐”的备选。</p>
+          </div>
+          <div class="stamp"><span>D3-D5</span><br><span>路线备选</span></div>
+        </header>
 
-      <article class="card jade" style="right:105px;top:680px;">
-        <h2><span class="badge">B+</span>北海聚友阁</h2>
-        <p>铜锅火腿饭、烤鱼、湿地炸虾。</p>
-        <span class="src">DP 492条｜¥53｜XHS 正负混合</span>
-      </article>
-      <article class="card jade" style="left:92px;top:860px;">
-        <h2><span class="badge">B</span>大海口休闲农庄</h2>
-        <p>北海烤鱼、铜锣锅饭、炸河虾；先问价格。</p>
-        <span class="src">DP 361条｜¥65｜先问清价格</span>
-      </article>
-      <article class="card blue" style="right:260px;top:1014px;">
-        <h2><span class="badge">B</span>达密拉·火山咖啡</h2>
-        <p>湿地休息点；饮品不当正餐。</p>
-        <span class="src">DP 343条｜¥35｜XHS 风景咖啡</span>
-      </article>
-      <article class="card red" style="right:104px;top:1198px;">
-        <h2><span class="badge">C/D</span>热海景区小食</h2>
-        <p>只尝饵丝/温泉蛋，不把景区餐饮当正餐。</p>
-        <span class="src">DP 513条/¥51｜XHS 避坑密集</span>
-      </article>
-      <article class="card orange" style="left:120px;top:1195px;">
-        <h2><span class="badge">B</span>菜香园 / 田边人家</h2>
-        <p>顺路农家菜；不为吃饭绕远。</p>
-        <span class="src">DP 175/110条｜¥56｜XHS 周边需求</span>
-      </article>
-      <article class="card jade" style="left:468px;top:1585px;">
-        <h2><span class="badge">B+</span>福禄园生态农庄</h2>
-        <p>火山石烤肉、五香鱼、玫瑰煎蛋。</p>
-        <span class="src">DP 474条｜¥57｜火山附近优先</span>
-      </article>
+        <div class="route-chips">
+          <span class="route">世纪金源 B 座：每天回同一酒店</span>
+          <span class="route">北海湿地：约13 km / 25 min</span>
+          <span class="route">热海公园：约14 km / 30 min</span>
+          <span class="route">火山公园：约25 km / 45-60 min</span>
+        </div>
 
-      <div class="note warning" style="left:118px;top:600px;width:430px;"><h3>避坑</h3>北海/热海无名拉客店不进；没有菜单价格直接跳过。</div>
-      <div class="footerline">
-        <div class="note"><h3>踩坑依据</h3>小红书“热海 美食 避坑”标题集中出现“大滚锅不推荐”“无明码标价”“又难吃又贵”；北海也有正负混合信号。</div>
-        <div class="source"><h3>原则</h3>湿地只选明码标价；热海不排正餐；火山附近顺路农家菜。</div>
+        <div class="note warning">
+          <h3>避坑原则</h3>
+          北海/热海无名拉客店不进；没有菜单价格直接跳过。
+        </div>
+
+        <div class="card-grid">
+          <article class="card jade">
+            <h2><span class="badge">B+</span>北海聚友阁</h2>
+            <p>铜锅火腿饭、烤鱼、湿地炸虾。</p>
+            <span class="src">DP 492条｜¥53｜XHS 正负混合</span>
+          </article>
+          <article class="card jade">
+            <h2><span class="badge">B</span>大海口休闲农庄</h2>
+            <p>北海烤鱼、铜锣锅饭、炸河虾；先问价格。</p>
+            <span class="src">DP 361条｜¥65｜先问清价格</span>
+          </article>
+          <article class="card blue">
+            <h2><span class="badge">B</span>达密拉·火山咖啡</h2>
+            <p>湿地休息点；饮品不当正餐。</p>
+            <span class="src">DP 343条｜¥35｜XHS 风景咖啡</span>
+          </article>
+          <article class="card red">
+            <h2><span class="badge">C/D</span>热海景区小食</h2>
+            <p>只尝饵丝/温泉蛋，不把景区餐饮当正餐。</p>
+            <span class="src">DP 513条/¥51｜XHS 避坑密集</span>
+          </article>
+          <article class="card orange">
+            <h2><span class="badge">B</span>菜香园 / 田边人家</h2>
+            <p>顺路农家菜；不为吃饭绕远。</p>
+            <span class="src">DP 175/110条｜¥56｜XHS 周边需求</span>
+          </article>
+          <article class="card jade">
+            <h2><span class="badge">B+</span>福禄园生态农庄</h2>
+            <p>火山石烤肉、五香鱼、玫瑰煎蛋。</p>
+            <span class="src">DP 474条｜¥57｜火山附近优先</span>
+          </article>
+        </div>
+
+        <div class="footerline">
+          <div class="note"><h3>踩坑依据</h3>小红书“热海 美食 避坑”标题集中出现“大滚锅不推荐”“无明码标价”“又难吃又贵”；北海也有正负混合信号。</div>
+          <div class="source"><h3>原则</h3>湿地只选明码标价；热海不排正餐；火山附近顺路农家菜。</div>
+        </div>
       </div>
     </section>
 
-    <section class="map" id="mangshi">
-      <header class="title">
-        <span class="kicker">AI手绘 · D6 芒市收尾</span>
-        <h1>傣味正餐<br>加一份缅甸茶餐厅小吃</h1>
-        <p>腾冲到芒市约 100-110 km / 2 小时；先看勐巴娜西珍奇园，再把最后一餐吃稳。</p>
-      </header>
-      <div class="stamp">7月19日<br>芒市返程</div>
+    <section class="map" id="mangshi" aria-label="AI手绘 D6 芒市收尾美食地图">
+      <div class="map-artwork-col">
+        <div
+          class="art-frame"
+          role="button"
+          tabindex="0"
+          data-img="assets/ai-food-maps/03-scenic-route-avoid-ai.png"
+          data-title="D6 芒市收尾 · 傣味正餐与缅甸茶餐厅小吃图"
+          data-desc="返程前在芒市以傣味老店收尾，再按余力搭配缅甸茶餐厅或小吃城。"
+          aria-label="放大查看芒市收尾 AI 手绘美食地图"
+        >
+          <img src="assets/ai-food-maps/03-scenic-route-avoid-ai.png" width="927" height="1697" alt="芒市傣味正餐与缅甸茶餐厅小吃 AI 水彩地图" loading="lazy">
+          <span class="art-zoom-pill" aria-hidden="true">点击放大细看</span>
+        </div>
+        <div class="art-caption">
+          <span>图 04 / 04 · 水彩美食图</span>
+          <span>点击画卷可 1.9× 缩放与拖拽</span>
+        </div>
+      </div>
 
-      <div class="route" style="left:150px;top:1512px;">腾冲出发：约 2 h 到芒市</div>
-      <div class="route" style="right:98px;top:394px;">勐巴娜西珍奇园</div>
-      <div class="route" style="right:132px;top:1698px;">去机场/返程</div>
+      <div class="map-index-col">
+        <header class="title-header">
+          <div>
+            <span class="kicker">AI手绘 · D6 芒市收尾</span>
+            <h1>傣味正餐<br>加一份缅甸茶餐厅小吃</h1>
+            <p>腾冲到芒市约 100-110 km / 2 小时；先看勐巴娜西珍奇园，再把最后一餐吃稳。</p>
+          </div>
+          <div class="stamp"><span>7月19日</span><br><span>芒市返程</span></div>
+        </header>
 
-      <article class="card green" style="left:450px;top:800px;">
-        <h2><span class="badge">A</span>勐焕傣家</h2>
-        <p>香茅草烤鱼、香茅草排骨、手抓饭。</p>
-        <span class="src">DP 1608条｜¥61｜XHS 二十年傣味老店</span>
-      </article>
-      <article class="card jade" style="right:115px;top:1120px;">
-        <h2><span class="badge">A-</span>阿古吉缅甸茶餐厅</h2>
-        <p>芝士鸡蛋甩粑粑、缅甸油面、泡鲁达。</p>
-        <span class="src">DP 468条｜¥22｜XHS 阿古吉/茶餐厅热词</span>
-      </article>
-      <article class="card jade" style="left:350px;top:1320px;">
-        <h2><span class="badge">B+</span>滇椿云南边境菜</h2>
-        <p>木姜子油爆虾、菠萝炒牛肉、洋芋。</p>
-        <span class="src">DP 413条｜¥60｜勐焕排队备选</span>
-      </article>
-      <article class="card orange" style="right:220px;top:1468px;">
-        <h2><span class="badge">B</span>百思特美食城</h2>
-        <p>泡鲁达、甩粑粑、小卷粉、泡鸡脚。</p>
-        <span class="src">XHS 芒市必吃/11家不踩雷｜DP 本轮无稳定单店</span>
-      </article>
+        <div class="route-chips">
+          <span class="route">腾冲出发：约 2 h 到芒市</span>
+          <span class="route">勐巴娜西珍奇园</span>
+          <span class="route">去机场/返程</span>
+        </div>
 
-      <div class="note warning" style="right:110px;top:650px;width:410px;"><h3>返程日提醒</h3>别吃太冰太辣；赶飞机不试重口味生冷。</div>
-      <div class="footerline">
-        <div class="note"><h3>芒市排序</h3>坐下来吃完整一餐选勐焕傣家；还想体验小吃再去阿古吉或百思特。</div>
-        <div class="source"><h3>来源</h3>大众点评对勐焕傣家、阿古吉、滇椿都有评价数和人均；小红书芒市整体热度高。</div>
+        <div class="note warning">
+          <h3>返程日提醒</h3>
+          别吃太冰太辣；赶飞机不试重口味生冷。
+        </div>
+
+        <div class="card-grid">
+          <article class="card green">
+            <h2><span class="badge">A</span>勐焕傣家</h2>
+            <p>香茅草烤鱼、香茅草排骨、手抓饭。</p>
+            <span class="src">DP 1608条｜¥61｜XHS 二十年傣味老店</span>
+          </article>
+          <article class="card jade">
+            <h2><span class="badge">A-</span>阿古吉缅甸茶餐厅</h2>
+            <p>芝士鸡蛋甩粑粑、缅甸油面、泡鲁达。</p>
+            <span class="src">DP 468条｜¥22｜XHS 阿古吉/茶餐厅热词</span>
+          </article>
+          <article class="card jade">
+            <h2><span class="badge">B+</span>滇椿云南边境菜</h2>
+            <p>木姜子油爆虾、菠萝炒牛肉、洋芋。</p>
+            <span class="src">DP 413条｜¥60｜勐焕排队备选</span>
+          </article>
+          <article class="card orange">
+            <h2><span class="badge">B</span>百思特美食城</h2>
+            <p>泡鲁达、甩粑粑、小卷粉、泡鸡脚。</p>
+            <span class="src">XHS 芒市必吃/11家不踩雷｜DP 本轮无稳定单店</span>
+          </article>
+        </div>
+
+        <div class="footerline">
+          <div class="note"><h3>芒市排序</h3>坐下来吃完整一餐选勐焕傣家；还想体验小吃再去阿古吉或百思特。</div>
+          <div class="source"><h3>来源</h3>大众点评对勐焕傣家、阿古吉、滇椿都有评价数和人均；小红书芒市整体热度高。</div>
+        </div>
       </div>
     </section>
   </main>
 
+  <footer class="page-footer">
+    云南腾冲疗休养旅行志 · AI 手绘水彩美食图册（点击任意水彩地图可缩放细看）
+  </footer>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-label="AI 美食地图放大查看">
+    <div class="lightbox-inner">
+      <div class="lightbox-bar">
+        <span class="lightbox-counter" id="lbCounter">1 / 4</span>
+        <div class="lightbox-controls">
+          <button class="lightbox-btn" id="lbPrev" type="button" aria-label="上一张">‹</button>
+          <button class="lightbox-btn" id="lbNext" type="button" aria-label="下一张">›</button>
+          <button class="lightbox-btn lightbox-zoom" id="lbZoom" type="button" aria-pressed="false">放大</button>
+          <button class="lightbox-btn lightbox-close" id="lbClose" type="button" aria-label="关闭">×</button>
+        </div>
+      </div>
+      <div class="lightbox-stage" id="lbStage">
+        <img id="lbImg" alt="">
+      </div>
+      <div class="lightbox-caption">
+        <strong id="lbTitle"></strong>
+        <span id="lbDesc"></span>
+      </div>
+    </div>
+  </div>
+
   <script>
-    const map = new URLSearchParams(location.search).get("map");
-    if (["stay", "heshun", "scenic", "mangshi"].includes(map)) {
-      document.body.classList.add("single");
-      document.body.dataset.map = map;
-    }
+    (function(){
+      const VALID = ["stay", "heshun", "scenic", "mangshi"];
+      const tabsWrap = document.getElementById("mapTabs");
+      const pill = document.getElementById("tabPill");
+      const tabs = Array.from(document.querySelectorAll(".toolbar-tab"));
+      const vectorLink = document.getElementById("vectorEditionLink");
+
+      function movePill(activeTab){
+        if(!pill || !tabsWrap || !activeTab) return;
+        const left = activeTab.offsetLeft;
+        const width = activeTab.offsetWidth;
+        if(width <= 0) return;
+        pill.style.width = `${width}px`;
+        pill.style.transform = `translate3d(${left}px, 0, 0)`;
+        pill.classList.add("is-ready");
+      }
+
+      function applyView(view, updateHistory){
+        const isSingle = VALID.includes(view);
+        document.body.classList.toggle("single", isSingle);
+        if(isSingle){
+          document.body.dataset.map = view;
+          vectorLink.href = `food-maps.html?map=${view}`;
+        } else {
+          delete document.body.dataset.map;
+          vectorLink.href = "food-maps.html";
+        }
+        let activeTab = tabs[0];
+        tabs.forEach(t => {
+          const match = t.dataset.view === (isSingle ? view : "all");
+          t.classList.toggle("active", match);
+          t.setAttribute("aria-selected", String(match));
+          if(match) activeTab = t;
+        });
+        if(updateHistory){
+          const url = isSingle ? `?map=${view}` : "ai-food-maps.html";
+          history.replaceState(null, "", url);
+        }
+        requestAnimationFrame(() => movePill(activeTab));
+      }
+
+      const params = new URLSearchParams(location.search);
+      const initialMap = params.get("map");
+      const initialHash = location.hash.replace("#", "");
+      if(VALID.includes(initialMap)){
+        applyView(initialMap, false);
+      } else {
+        applyView("all", false);
+        if(VALID.includes(initialHash)){
+          requestAnimationFrame(() => {
+            document.getElementById(initialHash)?.scrollIntoView({ behavior: "auto", block: "start" });
+          });
+        }
+      }
+
+      tabs.forEach(tab => {
+        tab.addEventListener("click", e => {
+          e.preventDefault();
+          applyView(tab.dataset.view, true);
+          window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+        });
+      });
+
+      document.getElementById("printMaps")?.addEventListener("click", () => window.print());
+
+      // Interactive Zoomable Lightbox
+      const frames = Array.from(document.querySelectorAll(".art-frame"));
+      const lb = document.getElementById("lightbox");
+      const lbStage = document.getElementById("lbStage");
+      const lbImg = document.getElementById("lbImg");
+      const lbTitle = document.getElementById("lbTitle");
+      const lbDesc = document.getElementById("lbDesc");
+      const lbCounter = document.getElementById("lbCounter");
+      const lbPrev = document.getElementById("lbPrev");
+      const lbNext = document.getElementById("lbNext");
+      const lbZoom = document.getElementById("lbZoom");
+      const lbClose = document.getElementById("lbClose");
+
+      let idx = 0;
+      let lastTrigger = null;
+      let zoomed = false;
+      let panX = 0;
+      let panY = 0;
+      let drag = null;
+      let moved = false;
+
+      function applyZoom(){
+        lbImg.style.setProperty("--zoom", zoomed ? "1.9" : "1");
+        lbImg.style.setProperty("--pan-x", `${panX}px`);
+        lbImg.style.setProperty("--pan-y", `${panY}px`);
+        lbStage.classList.toggle("is-zoomed", zoomed);
+        lbZoom.setAttribute("aria-pressed", String(zoomed));
+        lbZoom.textContent = zoomed ? "还原" : "放大";
+      }
+
+      function resetZoom(){
+        zoomed = false;
+        panX = 0;
+        panY = 0;
+        lbStage.classList.remove("is-dragging");
+        applyZoom();
+      }
+
+      function render(){
+        const f = frames[idx];
+        if(!f) return;
+        resetZoom();
+        lbImg.src = f.dataset.img;
+        lbImg.alt = f.dataset.title || "";
+        lbTitle.textContent = f.dataset.title || "";
+        lbDesc.textContent = f.dataset.desc || "";
+        lbCounter.textContent = `${idx + 1} / ${frames.length}`;
+      }
+
+      function openAt(frame){
+        const found = frames.indexOf(frame);
+        idx = found >= 0 ? found : 0;
+        lastTrigger = frame;
+        render();
+        lb.classList.add("open");
+        lb.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+        requestAnimationFrame(() => lbClose.focus({ preventScroll: true }));
+      }
+
+      function close(){
+        if(!lb.classList.contains("open")) return;
+        lb.classList.remove("open");
+        lb.setAttribute("aria-hidden", "true");
+        document.body.style.overflow = "";
+        resetZoom();
+        lastTrigger?.focus({ preventScroll: true });
+        lastTrigger = null;
+      }
+
+      frames.forEach(frame => {
+        frame.addEventListener("click", () => openAt(frame));
+        frame.addEventListener("keydown", e => {
+          if(e.key === "Enter" || e.key === " "){
+            e.preventDefault();
+            openAt(frame);
+          }
+        });
+      });
+
+      lbPrev.addEventListener("click", () => { idx = (idx - 1 + frames.length) % frames.length; render(); });
+      lbNext.addEventListener("click", () => { idx = (idx + 1) % frames.length; render(); });
+      lbClose.addEventListener("click", close);
+      lbZoom.addEventListener("click", () => {
+        zoomed = !zoomed;
+        if(!zoomed){ panX = 0; panY = 0; }
+        applyZoom();
+      });
+
+      lbStage.addEventListener("pointerdown", e => {
+        if(!zoomed || e.button !== 0) return;
+        drag = { x: e.clientX - panX, y: e.clientY - panY, ox: e.clientX, oy: e.clientY };
+        moved = false;
+        lbStage.classList.add("is-dragging");
+        lbStage.setPointerCapture?.(e.pointerId);
+      });
+      lbStage.addEventListener("pointermove", e => {
+        if(!drag) return;
+        if(Math.hypot(e.clientX - drag.ox, e.clientY - drag.oy) > 5) moved = true;
+        const maxX = Math.max(220, lbImg.clientWidth * 0.55);
+        const maxY = Math.max(200, lbImg.clientHeight * 0.55);
+        panX = Math.max(-maxX, Math.min(maxX, e.clientX - drag.x));
+        panY = Math.max(-maxY, Math.min(maxY, e.clientY - drag.y));
+        applyZoom();
+      });
+      const stopDrag = () => { drag = null; lbStage.classList.remove("is-dragging"); };
+      lbStage.addEventListener("pointerup", stopDrag);
+      lbStage.addEventListener("pointercancel", stopDrag);
+
+      lbImg.addEventListener("click", e => {
+        if(moved){ moved = false; return; }
+        if(zoomed){ resetZoom(); return; }
+        const r = lbImg.getBoundingClientRect();
+        zoomed = true;
+        panX = Math.round(-((e.clientX - r.left) / r.width - 0.5) * r.width * 0.55);
+        panY = Math.round(-((e.clientY - r.top) / r.height - 0.5) * r.height * 0.55);
+        applyZoom();
+      });
+
+      lb.addEventListener("click", e => { if(e.target === lb) close(); });
+      document.addEventListener("keydown", e => {
+        if(!lb.classList.contains("open")) return;
+        if(e.key === "Escape") close();
+        else if(e.key === "ArrowLeft"){ e.preventDefault(); idx = (idx - 1 + frames.length) % frames.length; render(); }
+        else if(e.key === "ArrowRight"){ e.preventDefault(); idx = (idx + 1) % frames.length; render(); }
+      });
+
+      // Scroll progress & resize pill alignment
+      let scrollRaf = 0;
+      const syncScroll = () => {
+        scrollRaf = 0;
+        const top = window.scrollY || document.documentElement.scrollTop;
+        const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        document.documentElement.style.setProperty("--scroll-progress", Math.max(0, Math.min(1, top / max)).toFixed(4));
+      };
+      window.addEventListener("scroll", () => {
+        if(!scrollRaf) scrollRaf = requestAnimationFrame(syncScroll);
+      }, { passive: true });
+      window.addEventListener("resize", () => {
+        const cur = tabs.find(t => t.classList.contains("active"));
+        if(cur) movePill(cur);
+      }, { passive: true });
+      requestAnimationFrame(() => {
+        syncScroll();
+        const cur = tabs.find(t => t.classList.contains("active"));
+        if(cur) movePill(cur);
+      });
+    })();
   </script>
 </body>
 </html>
